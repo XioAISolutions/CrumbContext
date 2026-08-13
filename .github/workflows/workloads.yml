@@ -43,6 +43,7 @@ jobs:
         run: |
           python -m pip install --upgrade build
           python -m build --wheel --outdir /tmp/crumbcontext-wheel
+          python -m pip install "crumb-format @ git+https://github.com/XioAISolutions/crumb-format@main"
           python -m pip install /tmp/crumbcontext-wheel/*.whl
       - name: Run the bundled suite outside the source tree
         run: |
@@ -71,6 +72,7 @@ jobs:
           PY
       - name: Run workload source tests
         run: |
+          python -m pip install "crumb-format @ git+https://github.com/XioAISolutions/crumb-format@main"
           python -m pip install -e '.[dev]'
           pytest tests/test_workloads.py
       - name: Export the Python 3.12 evidence bundle

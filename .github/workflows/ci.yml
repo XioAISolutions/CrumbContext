@@ -21,6 +21,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install --upgrade pip
+      # TEMPORARY: crumb_core ships in crumb-format>=1.2.0, merged to that repo's main but not yet on PyPI (index still serves 0.2.0). Delete this line once 1.2.0 is published.
+      - run: python -m pip install "crumb-format @ git+https://github.com/XioAISolutions/crumb-format@main"
       - run: python -m pip install -e '.[dev]'
       - name: Verify release metadata and documentation contract
         run: python scripts/release-check.py
@@ -80,6 +82,7 @@ jobs:
         run: |
           python -m venv /tmp/crumbcontext-wheel
           /tmp/crumbcontext-wheel/bin/python -m pip install --upgrade pip
+          /tmp/crumbcontext-wheel/bin/python -m pip install "crumb-format @ git+https://github.com/XioAISolutions/crumb-format@main"
           /tmp/crumbcontext-wheel/bin/python -m pip install python-dist/*.whl
           cd /tmp
           /tmp/crumbcontext-wheel/bin/crumbcontext --version
