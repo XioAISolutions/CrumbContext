@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **CRUMB emission now goes through `crumb_core.render_crumb`.** Two places
+  hand-wrote `"BEGIN CRUMB\nv=1.3"` as a string literal — `anchors.py`'s
+  exact-anchor sidecar and `bundle.py`'s routed summaries — and kept emitting
+  `v=1.3` long after the spec moved to `v=1.4`. Nothing caught it, because
+  nothing compared the literal against the spec: there was no shared parser to
+  compare against. The emitters now bind to `crumb_core.WIRE_VERSION`, so the
+  version can only move by moving the spec. Adds `crumb-format>=1.2.0` as a
+  dependency for the parser.
+- Added `tests/test_wire_version.py`: every emitted CRUMB is parsed with the
+  reference parser and asserted to carry the current wire version, anchor
+  values and newline escaping are checked to survive rendering, and a guard
+  fails the build if a hand-written `BEGIN CRUMB` literal reappears anywhere in
+  the package.
+
 - Added an **Ollama provider** so the counterfactual harness can finally be run
   against a real language model without an API key or a bill. The harness has
   been complete since `0.1.0` and has never been run: `anthropic` and `openai`
