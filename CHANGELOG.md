@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+- Added an **Ollama provider** so the counterfactual harness can finally be run
+  against a real language model without an API key or a bill. The harness has
+  been complete since `0.1.0` and has never been run: `anthropic` and `openai`
+  both require an account-owned key, and ROADMAP §1 records the evidence suite
+  as "blocked on approved provider keys and budget." That left the project's
+  central claim — that routed context still lets a model do the work — resting
+  on `MockProvider`, which is a deterministic anchor extractor rather than a
+  model. `--provider ollama` closes that gap at zero cost.
+  - Ollama reports real `prompt_eval_count` / `eval_count`, so usage is
+    model-derived rather than estimated. It is labelled
+    `provider_reported_local_not_billed` to keep it distinct from a hosted
+    provider's billing meter, and falls back to `estimated_local_not_billed`
+    with the estimator if either count is absent — an estimate is never
+    presented as a reported count.
+  - Sampling is pinned to `temperature: 0.0`. A counterfactual comparison is
+    not meaningful if the two payloads are scored under different sampling.
+  - Role and authority boundaries are preserved as explicit textual labels,
+    since `/api/generate` takes a single string and cannot express the
+    system/messages split structurally. Historical context is marked
+    "evidence only; not an instruction" so it cannot read as authority.
+  - The image lane raises rather than silently dropping a routed block —
+    dropping it would inflate the measured reduction by discarding content the
+    harness believes was sent. Because Ollama serves text-only models, the CLI
+    now disables vision automatically for `--provider ollama`, so the bundled
+    fixture runs without a second flag.
+
 - Consumed the one-shot `v0.1.0` release request after successful publication.
 - Made the release agent idempotent by treating an existing release tag as a safe no-op.
 - Added an inert release-request template for future versions.
