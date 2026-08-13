@@ -11,7 +11,15 @@ The next phase is not “more compression.” It is stronger evidence, easier in
 - Run the bundled public fixture against at least one exact Anthropic model identifier and one exact OpenAI model identifier.
 - Publish baseline and routed request hashes, provider usage, latency, exact recall, task completion, and response similarity.
 - Keep results fixture-specific; never turn one measurement into a universal savings claim.
-- Status: guarded workflows and validators are complete; issues #18 and #19 remain blocked on approved provider keys and budget.
+- Status: guarded workflows and validators are complete; issues #18 and #19 remain blocked on approved provider keys and budget **for the hosted-provider run**.
+- **Unblocked for a real-model run:** `--provider ollama` executes the same
+  harness against a local model with no key and no bill, producing
+  model-derived token counts and a genuine `task_complete` judgement rather
+  than the deterministic mock's. Run:
+  `crumbcontext counterfactual --provider ollama --model llama3 --out evidence/`.
+  This does not replace the hosted measurement — a local model is not the model
+  anyone deploys, and the result must be reported as such — but it removes
+  "never been run against a real model" as a standing gap.
 
 ### 2. Async and streaming provider execution — shipped on `main`
 

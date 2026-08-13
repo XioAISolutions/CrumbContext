@@ -24,6 +24,11 @@ def _policy(args) -> ResolvedProfile:
     overrides = {}
     if getattr(args, "no_images", False):
         overrides["vision_allowed"] = False
+    # Ollama serves text-only models, so the image lane has nothing to send.
+    # Routing to it anyway would fail mid-run on the bundled fixture; disabling
+    # vision up front keeps `--provider ollama` working without a second flag.
+    if str(getattr(args, "provider", "") or "").strip().lower() == "ollama":
+        overrides["vision_allowed"] = False
     recent_turns = getattr(args, "recent_turns", None)
     if recent_turns is not None:
         overrides["recent_turns"] = recent_turns
@@ -178,6 +183,10 @@ def _provider_options(args) -> dict:
         "enable_cache": not args.no_cache,
         "api_url": args.api_url,
     }
+    if provider == "ollama":
+        # Ollama has no prompt-cache API and no image lane; the adapter accepts
+        # enable_cache for symmetry and ignores it.
+        return {key: value for key, value in common.items() if value is not None}
     if provider == "openai":
         common.update(
             {
@@ -320,7 +329,7 @@ def build_parser() -> argparse.ArgumentParser:
     counterfactual.add_argument(
         "--provider",
         default="mock",
-        help="mock, anthropic, or openai",
+        help="mock, ollama, anthropic, or openai (ollama runs a local model, no key or bill)",
     )
     counterfactual.add_argument(
         "--model",
