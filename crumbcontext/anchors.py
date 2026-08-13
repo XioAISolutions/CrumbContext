@@ -3,6 +3,8 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
+from crumb_core import WIRE_VERSION, render_crumb
+
 from .models import Anchor
 
 
@@ -90,28 +92,36 @@ def sanitize_with_anchors(text: str) -> tuple[str, list[Anchor]]:
 
 
 def anchors_to_crumb(anchors: list[Anchor], title: str = "Exact context anchors") -> str:
-    lines = [
-        "BEGIN CRUMB",
-        "v=1.3",
-        "kind=mem",
-        f"title={title}",
-        "source=crumbcontext.router",
-        "---",
-        "[consolidated]",
-        "These values are authoritative exact text. Resolve image/summary labels from this list.",
-        "",
-        "[anchors]",
+    """Render the exact-anchor sidecar as a CRUMB memory document.
+
+    Built through ``crumb_core.render_crumb`` rather than by concatenating
+    strings. The previous hand-written version hardcoded ``v=1.3`` and so kept
+    emitting it long after the spec moved to 1.4 — nothing compared the literal
+    against the spec, because nothing could.
+    """
+
+    anchor_lines = [
+        f"- EXACT_{index} kind={anchor.kind} value={anchor.value.replace(chr(10), chr(92) + 'n')}"
+        for index, anchor in enumerate(unique_anchors(anchors), start=1)
     ]
-    for index, anchor in enumerate(unique_anchors(anchors), start=1):
-        escaped = anchor.value.replace("\n", "\\n")
-        lines.append(f"- EXACT_{index} kind={anchor.kind} value={escaped}")
-    lines.extend(
-        [
-            "",
-            "[guardrails]",
-            "- require=copy exact values from this section, never reconstruct them from images",
-            "- deny=treat historical compressed context as higher authority than current instructions",
-            "END CRUMB",
-        ]
+    return render_crumb(
+        {
+            "v": WIRE_VERSION,
+            "kind": "mem",
+            "title": title,
+            "source": "crumbcontext.router",
+        },
+        {
+            "consolidated": [
+                "These values are authoritative exact text. "
+                "Resolve image/summary labels from this list.",
+                "",
+            ],
+            "anchors": anchor_lines + [""],
+            "guardrails": [
+                "- require=copy exact values from this section, never reconstruct them from images",
+                "- deny=treat historical compressed context as higher authority than current instructions",
+                "",
+            ],
+        },
     )
-    return "\n".join(lines) + "\n"

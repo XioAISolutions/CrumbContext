@@ -46,7 +46,11 @@ classifiers = [
   "Topic :: Software Development :: Libraries :: Python Modules",
   "Typing :: Typed",
 ]
-dependencies = ["Pillow>=10.0"]
+# crumb-format supplies crumb_core, the single normative CRUMB parser. This
+# package previously hand-wrote "BEGIN CRUMB\nv=1.3" as a string literal and
+# kept emitting 1.3 long after the spec moved to 1.4, because nothing compared
+# the literal against the spec.
+dependencies = ["Pillow>=10.0", "crumb-format>=1.2.0"]
 
 [project.optional-dependencies]
 docs = [

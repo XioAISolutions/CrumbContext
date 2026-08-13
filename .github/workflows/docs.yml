@@ -42,7 +42,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install documentation dependencies
-        run: python -m pip install -e '.[docs]' pytest
+        run: |
+          python -m pip install "crumb-format @ git+https://github.com/XioAISolutions/crumb-format@main"
+          python -m pip install -e '.[docs]' pytest
       - name: Build and validate the static site
         run: |
           set -o pipefail

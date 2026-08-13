@@ -44,6 +44,7 @@ jobs:
         run: |
           python -m pip install --upgrade build
           python -m build --wheel --outdir /tmp/crumbcontext-wheel
+          python -m pip install "crumb-format @ git+https://github.com/XioAISolutions/crumb-format@main"
           python -m pip install /tmp/crumbcontext-wheel/*.whl
       - name: Verify the installed async surface outside the source tree
         run: |
